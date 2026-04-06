@@ -1,0 +1,253 @@
+{% extends "templates/web.html" %}
+
+{% block page_content %}
+
+<style>
+
+/* 🌐 GLOBAL */
+body {
+    background: #f4f9fd;
+    font-family: 'Inter', sans-serif;
+}
+
+/* 🌊 ORIGINAL HEADER (UNCHANGED ✅) */
+.header {
+    background: linear-gradient(135deg, #00AEEF, #0077b6);
+    padding: 28px;
+    border-radius: 18px;
+    color: white;
+    margin-bottom: 25px;
+    position: relative;
+    overflow: hidden;
+}
+
+.header::after {
+    content: "";
+    position: absolute;
+    width: 300px;
+    height: 300px;
+    background: rgba(255,255,255,0.15);
+    border-radius: 50%;
+    top: -80px;
+    right: -80px;
+}
+
+.header h2 {
+    margin: 0;
+    font-size: 26px;
+    font-weight: 700;
+}
+
+.header p {
+    margin-top: 6px;
+    font-size: 14px;
+    opacity: 0.9;
+}
+
+/* GRID */
+.grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 22px;
+}
+
+/* 💎 CARD (ENHANCED) */
+.card {
+    background: rgba(255, 255, 255, 0.75);
+    backdrop-filter: blur(12px);
+    padding: 18px;
+    border-radius: 18px;
+    border: 1px solid rgba(0, 174, 239, 0.15);
+    transition: all 0.3s ease;
+    cursor: pointer;
+    position: relative;
+}
+
+.card:hover {
+    transform: translateY(-6px) scale(1.01);
+    box-shadow: 0 10px 25px rgba(0, 174, 239, 0.15);
+}
+
+/* TITLE + STATUS */
+.top-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+/* TITLE */
+.title {
+    font-size: 17px;
+    font-weight: 600;
+    color: #0f172a;
+}
+
+/* STATUS BADGE */
+.status-badge {
+    padding: 4px 10px;
+    font-size: 12px;
+    border-radius: 20px;
+    font-weight: 500;
+}
+
+/* STATUS COLORS */
+.open { background: #e0f2fe; color: #0284c7; }
+.working { background: #fef3c7; color: #d97706; }
+.completed { background: #dcfce7; color: #16a34a; }
+
+/* TASK TEXT */
+.task-text {
+    font-size: 12px;
+    color: #64748b;
+    margin-top: 8px;
+}
+
+/* PROGRESS */
+.progress-container {
+    margin-top: 14px;
+}
+
+.progress-text {
+    font-size: 12px;
+    margin-bottom: 6px;
+    display: flex;
+    justify-content: space-between;
+}
+
+/* BAR */
+.progress {
+    height: 10px;
+    background: #e2e8f0;
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+/* BAR FILL */
+.progress-bar {
+    height: 100%;
+    border-radius: 10px;
+    width: 0;
+    transition: width 1s ease, background 0.5s ease;
+}
+
+/* EMPTY */
+.empty {
+    text-align: center;
+    padding: 60px;
+    background: white;
+    border-radius: 16px;
+    color: #64748b;
+    font-size: 15px;
+}
+
+</style>
+
+
+<!-- 🌊 SAME HEADER -->
+<div class="header">
+    <h2>My Projects</h2>
+    <p>Track progress, monitor status, and stay updated in real time</p>
+</div>
+
+
+<!-- PROJECT LIST -->
+<div id="project-list" class="grid"></div>
+
+
+<script>
+frappe.ready(function () {
+
+    frappe.call({
+        method: "nrc.api.myprojects.get_user_projects",
+        callback: function (r) {
+
+            let data = r.message || [];
+            let html = "";
+
+            if (!data.length) {
+                html = `<div class="empty">No projects found</div>`;
+            } else {
+                data.forEach((p, i) => {
+
+                    let progress = p.percent_complete || 0;
+
+                    // 🎨 Progress color
+                    let color = "#00AEEF";
+                    if (progress < 30) color = "#ef4444";
+                    else if (progress < 70) color = "#f59e0b";
+                    else color = "#22c55e";
+
+                    // 🏷 Status
+                    let statusClass = "open";
+                    let icon = "🟢";
+
+                    if (p.status === "Working") {
+                        statusClass = "working";
+                        icon = "🚧";
+                    }
+                    if (p.status === "Completed") {
+                        statusClass = "completed";
+                        icon = "✔";
+                    }
+
+                    html += `
+                        <div class="card" onclick="openProject('${p.name}')">
+
+                            <div class="top-row">
+                                <div class="title">${p.project_name}</div>
+                                <div class="status-badge ${statusClass}">
+                                    ${icon} ${p.status}
+                                </div>
+                            </div>
+
+                            <div class="task-text">
+                                Progress based on tasks
+                            </div>
+
+                            <div class="progress-container">
+                                <div class="progress-text">
+                                    <span>Progress</span>
+                                    <span>${progress}%</span>
+                                </div>
+
+                                <div class="progress">
+                                    <div class="progress-bar" id="bar-${i}"></div>
+                                </div>
+                            </div>
+
+                        </div>
+                    `;
+                });
+            }
+
+            document.getElementById("project-list").innerHTML = html;
+
+            // Animate bars
+            setTimeout(() => {
+                data.forEach((p, i) => {
+                    let el = document.getElementById(`bar-${i}`);
+                    if (el) {
+
+                        let progress = p.percent_complete || 0;
+
+                        let color = "#00AEEF";
+                        if (progress < 30) color = "#ef4444";
+                        else if (progress < 70) color = "#f59e0b";
+                        else color = "#22c55e";
+
+                        el.style.width = progress + "%";
+                        el.style.background = color;
+                    }
+                });
+            }, 200);
+        }
+    });
+
+});
+
+function openProject(name) {
+    window.location.href = "/myproject?name=" + name;
+}
+</script>
+
+{% endblock %}

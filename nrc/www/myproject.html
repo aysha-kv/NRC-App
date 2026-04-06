@@ -1,0 +1,537 @@
+{% extends "templates/web.html" %}
+
+{% block page_content %}
+
+<style>
+
+/* 🌐 GLOBAL */
+body {
+    background: #f4f9fd;
+    font-family: 'Inter', sans-serif;
+}
+
+/* 🌊 HEADER */
+.header {
+    background: linear-gradient(135deg, #00AEEF, #0077b6);
+    padding: 28px;
+    border-radius: 18px;
+    color: white;
+    margin-bottom: 25px;
+    position: relative;
+    overflow: hidden;
+}
+
+.header::after {
+    content: "";
+    position: absolute;
+    width: 300px;
+    height: 300px;
+    background: rgba(255,255,255,0.15);
+    border-radius: 50%;
+    top: -80px;
+    right: -80px;
+}
+
+.header h2 {
+    margin: 0;
+    font-size: 26px;
+    font-weight: 700;
+}
+
+/* progress */
+.progress-container {
+    margin-top: 16px;
+}
+
+.progress-text {
+    font-size: 12px;
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 6px;
+}
+
+.progress {
+    height: 10px;
+    background: rgba(255,255,255,0.25);
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+.progress-bar {
+    height: 100%;
+    border-radius: 10px;
+    background: linear-gradient(90deg, #ffffff, #cceeff);
+    width: 0;
+    transition: width 1s ease;
+}
+
+/* GRID */
+.grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+}
+
+/* CARD */
+.card {
+    background: rgba(255, 255, 255, 0.9);
+    border-radius: 18px;
+    padding: 18px;
+    border: 1px solid rgba(0, 174, 239, 0.15);
+    transition: all 0.3s ease;
+}
+
+.card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 10px 25px rgba(0, 174, 239, 0.15);
+}
+
+.title {
+    font-size: 15px;
+    font-weight: 600;
+    margin-bottom: 12px;
+}
+
+/* TASKS */
+.task-wrapper {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.task-card {
+    background: #f8fbff;
+    padding: 14px;
+    border-radius: 14px;
+    border: 1px solid rgba(0,174,239,0.1);
+    transition: 0.25s;
+    cursor: pointer;
+}
+
+.task-card:hover {
+    transform: translateY(-3px);
+    background: #eef7ff;
+    box-shadow: 0 8px 20px rgba(0,174,239,0.15);
+}
+
+.task-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.task-title {
+    font-size: 14px;
+    font-weight: 600;
+    color: #0f172a;
+}
+
+.task-badge {
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-size: 11px;
+}
+
+.task-badge.open {
+    background: #e0f2fe;
+    color: #0284c7;
+}
+
+.task-badge.completed {
+    background: #dcfce7;
+    color: #16a34a;
+}
+
+.task-badge.overdue {
+    background: #fee2e2;
+    color: #dc2626;
+}
+
+.task-meta {
+    margin-top: 8px;
+    font-size: 12px;
+    color: #555;
+    display: flex;
+    justify-content: space-between;
+}
+
+.task-progress {
+    margin-top: 8px;
+    height: 6px;
+    background: #e2e8f0;
+    border-radius: 6px;
+}
+
+.task-progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #00AEEF, #0077b6);
+    width: 0;
+    transition: width 1s ease;
+}
+
+/* TIMESHEET */
+.timesheet-summary {
+    background: linear-gradient(135deg, #e0f7ff, #f0fbff);
+    padding: 12px;
+    border-radius: 12px;
+    font-size: 13px;
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 10px;
+}
+
+.timesheet-wrapper {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.timesheet-card {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    background: #f8fbff;
+    padding: 12px;
+    border-radius: 12px;
+    transition: 0.2s;
+}
+
+.timesheet-card:hover {
+    transform: translateX(4px);
+    background: #eef7ff;
+}
+
+.avatar {
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #00AEEF, #0077b6);
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 600;
+}
+
+.ts-content {
+    flex: 1;
+}
+
+.ts-name {
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.ts-hours {
+    font-size: 12px;
+    color: #555;
+}
+
+.ts-bar {
+    height: 6px;
+    background: #e2e8f0;
+    border-radius: 6px;
+}
+
+.ts-bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #00AEEF, #0077b6);
+    width: 0;
+    transition: width 1s ease;
+}
+
+/* ATTACHMENTS */
+.attachment-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+    gap: 12px;
+}
+
+.attachment-card {
+    background: #f8fbff;
+    border-radius: 12px;
+    padding: 12px;
+    text-align: center;
+    transition: 0.25s;
+    cursor: pointer;
+}
+
+.attachment-card:hover {
+    transform: translateY(-4px);
+    background: #eef7ff;
+    box-shadow: 0 8px 20px rgba(0,174,239,0.15);
+}
+
+.file-icon {
+    font-size: 26px;
+}
+
+.file-name {
+    font-size: 12px;
+    margin-top: 6px;
+    word-break: break-word;
+}
+
+.file-type {
+    font-size: 10px;
+    color: #555;
+}
+
+.empty-state {
+    text-align: center;
+    color: #888;
+}
+
+/* UPLOAD */
+.upload-box {
+    border: 2px dashed #38bdf8;
+    padding: 25px;
+    text-align: center;
+    border-radius: 14px;
+    cursor: pointer;
+}
+
+.upload-box:hover {
+    background: #e0f2fe;
+}
+
+button {
+    margin-top: 12px;
+    background: #00AEEF;
+    color: white;
+    border: none;
+    padding: 10px 16px;
+    border-radius: 10px;
+}
+
+</style>
+
+
+<div class="header">
+    <h2 id="project-name">Project</h2>
+
+    <div class="progress-container">
+        <div class="progress-text">
+            <span>Status: <span id="project-status"></span></span>
+            <span id="progress-label">0%</span>
+        </div>
+        <div class="progress">
+            <div id="progress-bar" class="progress-bar"></div>
+        </div>
+    </div>
+</div>
+
+
+<div class="grid">
+
+    <div class="card">
+        <div class="title">📋 Tasks</div>
+        <div id="task-list"></div>
+    </div>
+
+    <div class="card">
+        <div class="title">🕒 Timesheets</div>
+        <div id="timesheet-list"></div>
+    </div>
+
+    <div class="card">
+        <div class="title">📎 Attachments</div>
+        <div id="attachment-list"></div>
+    </div>
+
+    <div class="card">
+        <div class="title">⬆ Upload File</div>
+
+        <div class="upload-box" onclick="document.getElementById('file-upload').click()">
+            📁 Click to upload
+        </div>
+
+        <input type="file" id="file-upload" style="display:none">
+        <button onclick="uploadFile()">Upload</button>
+    </div>
+
+</div>
+
+
+<script>
+
+function getStatusClass(status) {
+    status = (status || "").toLowerCase();
+    if (status.includes("complete")) return "completed";
+    if (status.includes("overdue")) return "overdue";
+    return "open";
+}
+
+function openTask(name) {
+    if (!name) return;
+    window.location.href = "/app/task/" + name;
+}
+
+function getFileIcon(name) {
+    let ext = (name || "").split(".").pop().toLowerCase();
+
+    if (["png","jpg","jpeg","webp","gif"].includes(ext)) return "🖼";
+    if (["pdf"].includes(ext)) return "📄";
+    if (["xls","xlsx","csv"].includes(ext)) return "📊";
+    if (["doc","docx"].includes(ext)) return "📝";
+    return "📁";
+}
+
+frappe.ready(function () {
+
+    const project = new URLSearchParams(window.location.search).get("name");
+
+    frappe.call({
+        method: "nrc.api.myprojects.get_project_details",
+        args: { project: project },
+        callback: function (r) {
+
+            let data = r.message;
+            if (!data) return;
+
+            document.getElementById("project-name").innerText = data.project_name;
+            document.getElementById("project-status").innerText = data.status;
+
+            let progress = data.percent_complete || 0;
+            document.getElementById("progress-bar").style.width = progress + "%";
+            document.getElementById("progress-label").innerText = progress + "%";
+
+            // TASKS (unchanged)
+            let tasksHTML = "";
+
+            (data.tasks || []).forEach((t, i) => {
+
+                let cls = getStatusClass(t.status);
+                let progress = t.progress || (t.status === "Completed" ? 100 : 40);
+
+                tasksHTML += `
+                    <div class="task-card" onclick="openTask('${t.name || ""}')">
+                        <div class="task-top">
+                            <div class="task-title">${t.subject}</div>
+                            <div class="task-badge ${cls}">${t.status}</div>
+                        </div>
+
+                        <div class="task-meta">
+                            <span>${t.exp_end_date || "No due date"}</span>
+                            <span>${progress}%</span>
+                        </div>
+
+                        <div class="task-progress">
+                            <div class="task-progress-fill" id="task-${i}"></div>
+                        </div>
+                    </div>
+                `;
+            });
+
+            document.getElementById("task-list").innerHTML =
+                tasksHTML
+                    ? `<div class="task-wrapper">${tasksHTML}</div>`
+                    : `<div class="empty-state">No tasks available</div>`;
+
+            setTimeout(() => {
+                (data.tasks || []).forEach((t, i) => {
+                    let el = document.getElementById(`task-${i}`);
+                    if (el) {
+                        let progress = t.progress || (t.status === "Completed" ? 100 : 40);
+                        el.style.width = progress + "%";
+                    }
+                });
+            }, 200);
+
+            // ✅ UPDATED TIMESHEET
+            let ts = "";
+            let total = 0;
+
+            (data.timesheets || []).forEach((t, i) => {
+
+                let hours = t.total_hours || 0;
+                total += hours;
+
+                let initials = (t.employee || "U")
+                    .split(" ")
+                    .map(w => w[0])
+                    .join("")
+                    .toUpperCase()
+                    .slice(0,2);
+
+                ts += `
+                    <div class="timesheet-card">
+                        <div class="avatar">${initials}</div>
+                        <div class="ts-content">
+                            <div class="ts-name">${t.employee || "Unknown"}</div>
+                            <div class="ts-hours">${hours} hours logged</div>
+                            <div class="ts-bar">
+                                <div class="ts-bar-fill" id="ts-${i}"></div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+
+            document.getElementById("timesheet-list").innerHTML = ts
+                ? `<div class="timesheet-summary">
+                        <span>Total Entries: ${(data.timesheets || []).length}</span>
+                        <span>Total Hours: ${total}h</span>
+                   </div>
+                   <div class="timesheet-wrapper">${ts}</div>`
+                : `<div class="empty-state">No timesheet data</div>`;
+
+            setTimeout(() => {
+                (data.timesheets || []).forEach((t, i) => {
+                    let el = document.getElementById(`ts-${i}`);
+                    if (el) {
+                        let percent = Math.min((t.total_hours || 0) / 8 * 100, 100);
+                        el.style.width = percent + "%";
+                    }
+                });
+            }, 200);
+
+            // ✅ UPDATED ATTACHMENTS
+            let att = "";
+
+            (data.attachments || []).forEach(f => {
+                let icon = getFileIcon(f.file_name);
+                let ext = (f.file_name || "").split(".").pop().toUpperCase();
+
+                att += `
+                    <div class="attachment-card" onclick="window.open('${f.file_url}')">
+                        <div class="file-icon">${icon}</div>
+                        <div class="file-name">${f.file_name || "Unnamed file"}</div>
+                        <div class="file-type">${ext}</div>
+                    </div>
+                `;
+            });
+
+            document.getElementById("attachment-list").innerHTML =
+                att
+                    ? `<div class="attachment-grid">${att}</div>`
+                    : `<div class="empty-state">No files uploaded</div>`;
+        }
+    });
+
+});
+
+function uploadFile() {
+    const file = document.getElementById("file-upload").files[0];
+    if (!file) return frappe.msgprint("Select file");
+
+    const project = new URLSearchParams(window.location.search).get("name");
+
+    let formData = new FormData();
+    formData.append("file", file);
+    formData.append("doctype", "Project");
+    formData.append("docname", project);
+
+    fetch("/api/method/upload_file", {
+        method: "POST",
+        body: formData,
+        credentials: "include",
+        headers: {
+            "X-Frappe-CSRF-Token": frappe.csrf_token
+        }
+    }).then(() => frappe.msgprint("Uploaded successfully"));
+}
+
+</script>
+
+{% endblock %}
